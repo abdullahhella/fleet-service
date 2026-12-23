@@ -52,6 +52,18 @@ $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').in
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); run(); } }, { threshold: .3 }).observe(el);
 })();
 
+// ---- before / after photos (photos only: see research_notes/Body cameras)
+(() => {
+  const filt = (a, b, c) => `<rect width="240" height="180" fill="${c}"/><ellipse cx="120" cy="154" rx="62" ry="9" fill="#0d2b2c" opacity=".18"/><rect x="72" y="30" width="96" height="122" rx="12" fill="${a}"/><rect x="72" y="30" width="96" height="16" rx="8" fill="${b}"/><rect x="72" y="136" width="96" height="16" rx="8" fill="${b}"/>${[86, 100, 114, 128, 142, 156].map((x) => `<path d="M${x} 52V130" stroke="${b}" stroke-width="5"/>`).join('')}`;
+  const dip = (oil, h, drip) => `<rect width="240" height="180" fill="#dfe9e6"/><path d="M-10 118 Q70 92 130 112 T250 104 V190 H-10z" fill="#f7faf9"/><g transform="rotate(-9 120 84)"><rect x="-20" y="76" width="250" height="13" rx="5" fill="#b7c4c4"/><rect x="${212 - h}" y="76" width="${h + 18}" height="13" rx="5" fill="${oil}"/><path d="M112 70v25M178 70v25" stroke="#0d2b2c" stroke-width="4"/></g>${drip}`;
+  const cap = (on) => `<rect width="240" height="180" fill="#34444a"/><path d="M0 128h240v52H0z" fill="#27353a"/><path d="M22 28h196v78H22z" fill="#4b5d63"/><path d="M36 44h168M36 60h168M36 76h168" stroke="#5f7379" stroke-width="7"/><circle cx="120" cy="114" r="46" fill="#1b2224"/><circle cx="120" cy="114" r="34" fill="${on ? '#f6b913' : '#070b0c'}"/>${on ? '<path d="M90 114h60" stroke="#9a6b00" stroke-width="11" stroke-linecap="round"/>' : '<circle cx="120" cy="114" r="34" fill="none" stroke="#526469" stroke-width="4"/>'}<path d="M170 150q22 4 34-10" stroke="${on ? '#34444a' : '#15100b'}" stroke-width="9" fill="none" stroke-linecap="round" opacity="${on ? 0 : .8}"/>`;
+  const D = [['فلتر الزيت', filt('#4a3a2c', '#241b14', '#e3ddcf'), '6:51', filt('#f6b913', '#dc9a06', '#dcebe7'), '6:58', 'مليان وسخ', 'جديد'],
+    ['زيت المكينة', dip('#17110c', 66), '6:49', dip('#d9940f', 104), '7:04', 'أسود وناقص', 'نظيف وعلى الحد'],
+    ['غطا الزيت', cap(0), '6:50', cap(1), '7:06', 'مفتوح وقت الشغل', 'مقفول ونظيف']];
+  const shot = (svg, l, t, c, alt) => `<figure><svg viewBox="0 0 240 180" role="img" aria-label="${alt}">${svg.replace(/undefined/g, '')}</svg><figcaption class="${c}"><b>${l}</b><bdi dir="ltr">${t}</bdi></figcaption></figure>`;
+  $('#pairs').innerHTML = D.map(([n, a, ta, b, tb, da, db]) => `<article><h3>${n}</h3><div>${shot(a, 'قبل', ta, 'b', `${n} قبل: ${da}`)}${shot(b, 'بعد', tb, 'a', `${n} بعد: ${db}`)}</div><p>${da}، وصار ${db}.</p></article>`).join('');
+})();
+
 // ---- drivers art
 (() => {
   const R = (y, n, b, s) => `<g transform="translate(0 ${y})"><rect x="230" width="320" height="58" rx="14" fill="#fff"/><text x="530" y="37" text-anchor="start" direction="rtl" font-family="Readex Pro" font-weight="600" font-size="20" fill="#0d2b2c">${n}</text><text x="424" y="37" text-anchor="start" direction="rtl" font-family="IBM Plex Sans Arabic" font-size="18" fill="#4e6768">باص ${b}</text><rect x="246" y="13" width="92" height="32" rx="10" fill="${s ? '#dff1e6' : '#fdf0c8'}"/><text x="292" y="35" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="600" font-size="16" fill="${s ? '#177a4c' : '#7a5600'}">${s ? 'أكّد' : 'ذكّرناه'}</text></g>`;
