@@ -44,7 +44,7 @@ $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').in
   const info = (btn) => tpl({ img: photo('car', 'بيك أب أبيض عليه اسم الشركة'), html: `<b>وصل بيك أب 12</b><br>السواق: أبو فهد<br>اللوحة: ح ر ص ${bdi('4182')}<br>الممشى: ${bdi('84,960')} كم<br>رمز الزيارة: ${bdi('V-2047')}<br><br>الشغل: زيت وفلتر زيت<br>السعر: <b>290 ريال</b>${btn ? '' : '<br><br>السعر ضمن الاتفاق، وبدينا الشغل.'}`, time: '6:42', btns: btn ? [['yes', 'موافق، ابدوا'], ['ask', 'عندي سؤال']] : [] });
   const finish = () => {
     if (mode === 'ask') after(1, () => add(msg('تمام، بدينا الشغل على بيك أب 12.', { time: '6:44' }), '6:44'));
-    after(mode === 'ask' ? 3 : 2.6, () => add(album([['old', 'الفلتر القديم'], ['new', 'الفلتر الجديد'], ['odo', 'العداد'], ['car', 'السيارة بعد الشغل']], `<b>خلص بيك أب 12</b><br>الموعد الجاي عند ${bdi('89,960')} كم.`, { time: '7:10' }), '7:10'));
+    after(mode === 'ask' ? 3 : 2.6, () => add(album([['old', 'الفلتر القديم'], ['new', 'الفلتر الجديد'], ['odo', 'العداد'], ['car', 'السيارة بعد الشغل']], `<b>خلص بيك أب 12</b><br>تغيّر الزيت والفلتر، والفحص سليم.<br>الموعد الجاي عند ${bdi('89,960')} كم.`, { time: '7:10' }), '7:10'));
   };
   function run() { T.forEach(clearTimeout); T = []; asked = false; clock('6:42'); body.innerHTML = chip('اليوم'); after(.5, () => { add(info(mode === 'ask')); if (mode === 'tell') finish(); }); }
   body.addEventListener('click', (e) => {
@@ -66,6 +66,14 @@ $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').in
     ['غطا الزيت', cap(0), '6:50', cap(1), '7:06', 'مفتوح وقت الشغل', 'مقفول ونظيف']];
   const shot = (svg, l, t, c, alt) => `<figure><svg viewBox="0 0 240 180" role="img" aria-label="${alt}">${svg.replace(/undefined/g, '')}</svg><figcaption class="${c}"><b>${l}</b><bdi dir="ltr">${t}</bdi></figcaption></figure>`;
   $('#pairs').innerHTML = D.map(([n, a, ta, b, tb, da, db]) => `<article><h3>${n}</h3><div>${shot(a, 'قبل', ta, 'b', `${n} قبل: ${da}`)}${shot(b, 'بعد', tb, 'a', `${n} بعد: ${db}`)}</div><p>${da}، وصار ${db}.</p></article>`).join('');
+})();
+
+// ---- full check with every oil change, and the alert when a workshop is needed
+(() => {
+  const ok = 'سليم', R = [['الكفرات', 'الضغط والمداس', ok], ['البطارية', 'الشحن والأقطاب', ok], ['زيت المكينة', 'تغيّر اليوم مع الفلتر', 'جديد'], ['زيت القير', 'المستوى واللون', ok], ['زيت الفرامل والدركسون', 'المستوى والتهريب', ok], ['موية الرديتر', 'كانت ناقصة شوي', 'عبّيناها'], ['السيور واللمبات والمسّاحات', 'نظر وتشغيل', ok], ['الفرامل', 'الفحمات الأمامية خفّت', 'يحتاج ورشة', 1]];
+  $('#chk').innerHTML = R.map(([n, d, s, bad]) => `<li class="${bad ? 'bad' : ''}"><i>${bad ? '<svg viewBox="0 0 24 24" class="tk" aria-hidden="true"><path d="M12 5v9M12 18.500v.5" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>' : tick}</i><span><b>${n}</b><small>${d}</small></span><em>${s}</em></li>`).join('');
+  $('#alert').innerHTML = phone(CONFIG.brand, 'حساب تجاري', chip('اليوم') + tpl({ img: photo('brake', 'فحمات الفرامل الأمامية خفيفة'), html: `<b>تنبيه: بيك أب 31 يحتاج ورشة</b><br>فحمات الفرامل الأمامية قرّبت تخلص. السيارة تمشي الحين، بس رتّبوا لها موعد هالأسبوع.<br><br>باقي الفحص سليم، والزيت تغيّر.`, time: '7:08' }) + msg('مشكورين، بحجز لها الخميس', { me: 1, time: '7:09' }));
+  $('#alert .sb b').textContent = '7:09';
 })();
 
 // ---- drivers art
