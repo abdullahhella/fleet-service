@@ -1,16 +1,22 @@
-// Phone, chat and photo thumbnails shared by the site and the film (sizes in em, so one font-size scales it all)
+// WhatsApp-style phone and photos shared by the site and the film (sizes in em, so one font-size scales it all)
 (function (root) {
-  const thumb = (k) => {
-    const A = root.ART, b = { bus: `<rect width="120" height="84" fill="#cfe6ea"/><rect y="62" width="120" height="22" fill="#5e6d6f"/><g transform="translate(6 70) scale(.178)">${A.bus({ num: '12' })}</g>`,
-      odo: `<rect width="120" height="84" fill="#14201f"/><circle cx="60" cy="50" r="34" fill="none" stroke="#3c5553" stroke-width="5"/><path d="M60 50 L40 32" stroke="#f6b913" stroke-width="3.5" stroke-linecap="round"/><rect x="28" y="56" width="64" height="18" rx="3" fill="#0a1110" stroke="#3c5553"/><text x="60" y="69.500" text-anchor="middle" font-family="Readex Pro" font-weight="600" font-size="12.500" fill="#bfe3d8" direction="ltr">84,960</text>`,
-      filter: `<rect width="120" height="84" fill="#e3ddcf"/><g transform="translate(16 14)"><rect width="36" height="56" rx="5" fill="#4a4038"/><path d="M7 6v44M14 6v44M21 6v44M28 6v44" stroke="#2c251f" stroke-width="3"/></g><g transform="translate(68 14)"><rect width="36" height="56" rx="5" fill="#f6b913"/><path d="M7 6v44M14 6v44M21 6v44M28 6v44" stroke="#dc9a06" stroke-width="3"/></g>`,
-      tyre: `<rect width="120" height="84" fill="#d9e1df"/><rect y="66" width="120" height="18" fill="#5e6d6f"/><circle cx="60" cy="42" r="32" fill="#1b2224"/><circle cx="60" cy="42" r="18" fill="#c9d2d3"/><circle cx="60" cy="42" r="5" fill="#5d6b6d"/>` }[k];
-    return `<svg class="th" viewBox="0 0 120 84" aria-hidden="true">${b}</svg>`;
-  };
   const tick = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const drop = '<svg class="dr" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 1C30 17 38 25 38 34A18 14 0 0 1 2 34C2 25 10 17 20 1z" fill="#f6b913"/><path d="M12 33l6 6 11-13" fill="none" stroke="#0a3536" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const phone = (name, sub, body, foot) => `<div class="ph"><div class="ph-s"><div class="ph-h"><span class="ph-a">${drop}</span><span><b>${name}</b><small>${sub}</small></span></div><div class="ph-b">${body}</div>${foot || ''}</div></div>`;
-  const msg = (html, o) => { o = o || {}; return `<div class="m ${o.me ? 'me' : ''} ${o.cls || ''}" style="${o.style || ''}">${html}<time>${o.time || '6:42'}</time></div>`; };
   const bdi = (s) => `<bdi dir="ltr">${s}</bdi>`;
-  root.UI = { thumb, tick, drop, phone, msg, bdi };
+  const ic = (d, o) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${o || 1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    back: ic('<path d="M9 4l8 8-8 8"/>', 2.3), video: ic('<rect x="9" y="6" width="13" height="12" rx="3.200"/><path d="M9 10.500L3 7.500v9l6-3"/>'), call: ic('<path d="M6.500 3.500h3l1.600 4.300-2.200 1.600a12 12 0 0 0 5.700 5.700l1.600-2.200 4.300 1.600v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>'),
+    plus: ic('<path d="M12 4v16M4 12h16"/>', 1.9), cam: ic('<path d="M3 8.500a2 2 0 0 1 2-2h2.600L9.200 4h5.600l1.600 2.500H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.500" r="3.700"/>'), mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>'), stick: ic('<path d="M20 12.500V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h4.500zM20 12.500h-3.500a4 4 0 0 0-4 4V20"/>', 1.5), reply: ic('<path d="M14 6l6 6-6 6M20 12H10a6 6 0 0 0-6 6v1"/>', 2) };
+  const dbl = '<svg class="dbl" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.500 3.700L11.500 1.500M6.800 8.200l1.500 1.500L15.500 1.500" fill="none" stroke="#53bdeb" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const time = (t, me) => `<span class="t">${bdi(t || '6:42')}${me ? dbl : ''}</span>`;
+  const tail = '<svg class="tl" viewBox="0 0 8 13" aria-hidden="true"><path d="M0 0h6.500c1.300 0 1.900 1.500 1 2.500L0 11z" fill="currentColor"/></svg>';
+  const bar = '<div class="sb"><b>6:42</b><span><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.500 2.400c2.300 0 4.400.9 6 2.400l1.100-1.200A10.300 10.300 0 0 0 8.500.8 10.300 10.300 0 0 0 1.400 3.600l1.100 1.200a8.700 8.700 0 0 1 6-2.400zm0 3.700c1.300 0 2.500.5 3.400 1.300L13 6.200a6.600 6.600 0 0 0-9 0l1.100 1.200a5 5 0 0 1 3.400-1.300zm0 3.400L6.700 10l1.800 1.900L10.300 10z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.300" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M24 4v4c.9-.3 1.500-1.100 1.500-2S24.900 4.300 24 4z" opacity=".5"/></svg></span></div>';
+  const phone = (name, sub, body) => `<div class="ph"><i class="isl"></i><div class="ph-s">${bar}<div class="wh"><span class="bk">${I.back}</span><span class="av">${drop}</span><span class="nm"><b>${name}</b><small>${sub}</small></span>${I.video}${I.call}</div><div class="ph-b">${body}</div><div class="wi">${I.plus}<span class="fld">${I.stick}</span>${I.cam}${I.mic}</div><i class="hm"></i></div></div>`;
+  const wrap = (cls, inner, o) => `<div class="m ${cls} ${o.cls || ''}" style="${o.style || ''}">${o.tail === 0 ? '' : tail}${inner}</div>`;
+  const msg = (html, o) => { o = o || {}; const q = o.quote ? `<div class="q"><b>${o.quote[0]}</b><span>${o.quote[1]}</span></div>` : ''; return wrap(o.me ? 'me' : '', `${q}<div class="tx">${html}${time(o.time, o.me)}</div>`, o); };
+  const photo = (k, alt) => `<img class="p" src="photos/${k}.jpg" alt="${alt || ''}" decoding="sync">`;
+  const tpl = (o) => wrap('tpl', `${o.img || ''}<div class="tx">${o.html}${o.foot ? `<small class="ft">${o.foot}</small>` : ''}${time(o.time)}</div>${(o.btns || []).map(([c, t]) => `<button type="button" class="wb ${c}"${o.off ? ' disabled' : ''}>${I.reply}${t}</button>`).join('')}`, o);
+  const album = (ks, cap, o) => { o = o || {}; return wrap('tpl', `<div class="alb">${ks.map(([k, a]) => photo(k, a)).join('')}</div><div class="tx">${cap}${time(o.time)}</div>`, o); };
+  const chip = (t) => `<div class="chip"><span>${t}</span></div>`;
+  root.UI = { tick, drop, phone, msg, tpl, album, chip, photo, bdi };
 })(window);

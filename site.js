@@ -5,25 +5,27 @@ const CONFIG = {
 };
 // ========================================================
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { bus, van, person, yard } = ART, { thumb, tick, drop, phone, msg, bdi } = UI, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const { van, person, yard } = ART, { tick, drop, phone, msg, tpl, album, chip, photo, bdi } = UI, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt = (n) => Math.round(n).toLocaleString('en');
 $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').innerHTML = drop;
 
 // ---- hero: the van passes the parked buses, and each tag turns from "due" to "done"
 (() => {
-  const W = 1920, B = [['07', 70], ['12', 690], ['23', 1310]], g = (x, y, s, h, id) => `<g ${id ? `id="${id}"` : ''} transform="translate(${x} ${y}) scale(${s})">${h}</g>`;
-  const tag = (n, x) => `<g transform="translate(${x + 262} 98)"><g class="tg" data-x="${x + 262}"><rect x="-96" y="-34" width="192" height="60" rx="14" fill="#c23a27"/><path d="M-13 25h26l-13 15z" fill="#c23a27"/><text y="8" text-anchor="middle" font-family="Readex Pro" font-weight="600" font-size="27" fill="#fff"></text></g></g>`;
+  const W = 1920, c = ART.co, g = (x, y, s, h, id) => `<g ${id ? `id="${id}"` : ''} transform="translate(${x} ${y}) scale(${s})">${h}</g>`;
+  // [drawing, x, scale, width, height]
+  const B = [[c.pickup(), 40, .95, 390, 148], [c.sedan(), 470, .95, 345, 118], [c.truck(), 860, .88, 460, 218], [c.bus({ num: '23' }), 1325, .9, 610, 214]].map(([h, x, s, w, t]) => ({ h, x, s, cx: x + w * s / 2, ty: 372 - t * s - 50 }));
+  const tag = (v) => `<g transform="translate(${v.cx} ${v.ty})"><g class="tg" data-x="${v.cx}"><rect x="-90" y="-34" width="180" height="58" rx="14" fill="#c23a27"/><path d="M-13 23h26l-13 15z" fill="#c23a27"/><text y="7" text-anchor="middle" font-family="Readex Pro" font-weight="600" font-size="26" fill="#fff"></text></g></g>`;
   const el = $('#yard'), small = innerWidth < 860;
-  el.innerHTML = `<svg viewBox="${small ? '560 0 860 600' : `0 0 ${W} 600`}" preserveAspectRatio="xMidYMax slice"><g transform="translate(0 -290)">${yard(W, 890, 640, { id: 'hero', palms: [0.03, 0.35, 0.675, 0.985] }).replace(/<rect width="1920" height="640" fill="url\(#heros\)"\/><circle[^>]*>/, '')}</g>${B.map(([n, x]) => g(x, 372, .88, bus({ num: n })) + tag(n, x)).join('')}${g(W, 545, 1.18, van(), 'hv')}</svg>`;
+  el.innerHTML = `<svg viewBox="${small ? '440 0 860 600' : `0 0 ${W} 600`}" preserveAspectRatio="xMidYMax slice"><g transform="translate(0 -290)">${yard(W, 890, 640, { id: 'hero', palms: [0.03, 0.35, 0.675, 0.985] }).replace(/<rect width="1920" height="640" fill="url\(#heros\)"\/><circle[^>]*>/, '')}</g>${B.map((v) => g(v.x, 372, v.s, v.h) + tag(v)).join('')}${g(W, 545, 1.18, van(), 'hv')}</svg>`;
   const hv = $('#hv'), wh = $$('.whl', hv), tg = $$('.tg', el);
   const set = (t, done) => { if (t.dataset.d === String(done)) return; t.dataset.d = done; $('rect', t).setAttribute('fill', done ? '#177a4c' : '#c23a27'); $('path', t).setAttribute('fill', done ? '#177a4c' : '#c23a27'); $('text', t).textContent = done ? 'تم' : 'جاه موعده'; };
   const draw = (x) => { hv.setAttribute('transform', `translate(${x} 545) scale(1.18)`); wh.forEach((w) => w.setAttribute('transform', `rotate(${x * 1.5})`)); tg.forEach((t) => set(t, x + 230 < +t.dataset.x)); };
-  if (still) return draw(690);
+  if (still) return draw(780);
   // stops beside each bus, then leaves; loops
-  const K = [[0, 2000], [2.4, 1290], [4, 1290], [5.8, 670], [7.4, 670], [9.2, 50], [10.8, 50], [13, -560], [16.5, -560]]; let t0, on = true;
+  const K = [[0, 2000]]; let kt = 0; B.slice().reverse().forEach((v) => { kt += 2; K.push([kt, v.cx - 282]); kt += 1.3; K.push([kt, v.cx - 282]); }); K.push([kt + 1.8, -600], [kt + 5, -600]); const END = kt + 5; let t0, on = true;
   new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on) requestAnimationFrame(step); }).observe(el);
   let queued = false; function step(ts) { if (queued) return; queued = true; requestAnimationFrame(loop); }
-  function loop(ts) { if (!on) { queued = false; return; } t0 = t0 ?? ts; const t = ((ts - t0) / 1000) % 16.5; let i = K.findIndex((k) => k[0] > t) - 1; const [a, x] = K[i], [b, y] = K[i + 1]; let p = (t - a) / (b - a); p = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; draw(x + (y - x) * p); requestAnimationFrame(loop); }
+  function loop(ts) { if (!on) { queued = false; return; } t0 = t0 ?? ts; const t = ((ts - t0) / 1000) % END; let i = K.findIndex((k) => k[0] > t) - 1; const [a, x] = K[i], [b, y] = K[i + 1]; let p = (t - a) / (b - a); p = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; draw(x + (y - x) * p); requestAnimationFrame(loop); }
 })();
 
 // ---- the calls a coordinator makes today
@@ -35,18 +37,20 @@ $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').in
 
 // ---- live phone
 (() => {
-  const el = $('#demo'); let T = [], mode = 'ask';
-  el.innerHTML = phone(CONFIG.brand, 'مواقف المدرسة، القطيف', ''); const body = $('.ph-b', el);
-  const add = (h) => { body.insertAdjacentHTML('beforeend', h); }, after = (s, f) => T.push(setTimeout(f, still ? 0 : s * 1000));
-  const info = (btn) => msg(`<b>وصل باص 12</b><div class="kv"><span>رمز الزيارة</span><span>${bdi('V-2047')}</span><span>اللوحة</span><span>ح ر ص ${bdi('4182')}</span><span>السواق</span><span>أبو فهد</span><span>الممشى</span><span>${bdi('84,960')} كم</span></div><div class="pics">${thumb('bus')}${thumb('odo')}${thumb('tyre')}</div><div class="kv"><span>الشغل</span><span>زيت وفلتر زيت</span><span>السعر</span><span>310 ريال</span></div>${btn ? '<div class="btns"><button type="button" class="btn-a">موافق، ابدوا</button><button type="button" class="btn-b">عندي سؤال</button></div>' : '<small>ضمن السعر المتفق عليه، بدينا الشغل.</small>'}`, { time: '6:42' });
+  const el = $('#demo'); let T = [], mode = 'ask', asked = false;
+  el.innerHTML = phone(CONFIG.brand, 'حساب تجاري', ''); const body = $('.ph-b', el);
+  const clock = (t) => ($('.sb b', el).textContent = t), add = (h, t) => { body.insertAdjacentHTML('beforeend', h); if (t) clock(t); }, after = (s, f) => T.push(setTimeout(f, still ? 0 : s * 1000));
+  const Q = [CONFIG.brand, 'وصل بيك أب 12، رمز الزيارة V-2047'];
+  const info = (btn) => tpl({ img: photo('car', 'بيك أب أبيض عليه اسم الشركة'), html: `<b>وصل بيك أب 12</b><br>السواق: أبو فهد<br>اللوحة: ح ر ص ${bdi('4182')}<br>الممشى: ${bdi('84,960')} كم<br>رمز الزيارة: ${bdi('V-2047')}<br><br>الشغل: زيت وفلتر زيت<br>السعر: <b>290 ريال</b>${btn ? '' : '<br><br>السعر ضمن الاتفاق، وبدينا الشغل.'}`, time: '6:42', btns: btn ? [['yes', 'موافق، ابدوا'], ['ask', 'عندي سؤال']] : [] });
   const finish = () => {
-    if (mode === 'ask') after(.7, () => add(msg(`<span class="ok">${tick} بدا الشغل على باص 12</span>`, { time: '6:44' })));
-    after(mode === 'ask' ? 2.6 : 2.4, () => add(msg(`<b>خلص باص 12</b><div class="pics">${thumb('filter')}${thumb('odo')}${thumb('bus')}</div>الفلتر القديم والجديد بالصورة.<br>الموعد الجاي عند ${bdi('89,960')} كم.`, { time: '7:10' })));
+    if (mode === 'ask') after(1, () => add(msg('تمام، بدينا الشغل على بيك أب 12.', { time: '6:44' }), '6:44'));
+    after(mode === 'ask' ? 3 : 2.6, () => add(album([['old', 'الفلتر القديم'], ['new', 'الفلتر الجديد'], ['odo', 'العداد'], ['car', 'السيارة بعد الشغل']], `<b>خلص بيك أب 12</b><br>الموعد الجاي عند ${bdi('89,960')} كم.`, { time: '7:10' }), '7:10'));
   };
-  function run() { T.forEach(clearTimeout); T = []; body.innerHTML = ''; after(.5, () => { add(info(mode === 'ask')); if (mode === 'tell') finish(); }); }
+  function run() { T.forEach(clearTimeout); T = []; asked = false; clock('6:42'); body.innerHTML = chip('اليوم'); after(.5, () => { add(info(mode === 'ask')); if (mode === 'tell') finish(); }); }
   body.addEventListener('click', (e) => {
-    const a = e.target.closest('.btn-a'), q = e.target.closest('.btn-b'); if (!a && !q) return;
-    if (a) { a.parentElement.outerHTML = `<div class="ok">${tick} وافقت على الشغل</div>`; finish(); } else { q.remove(); add(msg('وش نوع الزيت؟', { me: 1, time: '6:43' })); after(1.1, () => add(msg('نفس النوع المتفق عليه لباصاتكم. تبغى نبدا؟', { time: '6:43' }) + '')); }
+    const b = e.target.closest('.wb'); if (!b || b.disabled) return;
+    if (b.classList.contains('yes')) { $$('.wb', body).forEach((x) => (x.disabled = true)); add(msg('موافق، ابدوا', { me: 1, time: '6:43', quote: Q })); finish(); }
+    else if (!asked) { asked = true; b.disabled = true; add(msg('وش نوع الزيت؟', { me: 1, time: '6:42', quote: Q })); after(1.4, () => add(tpl({ html: 'نفس النوع المتفق عليه لبيك أباتكم. نبدا؟', time: '6:43', btns: [['yes', 'موافق، ابدوا']] }))); }
   });
   $$('[name=mode]').forEach((r) => r.addEventListener('change', () => { mode = r.value; run(); })); $('#again').onclick = run;
   new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); run(); } }, { threshold: .3 }).observe(el);
@@ -66,31 +70,33 @@ $$('[data-brand]').forEach((e) => (e.textContent = CONFIG.brand)); $('#logo').in
 
 // ---- drivers art
 (() => {
-  const R = (y, n, b, s) => `<g transform="translate(0 ${y})"><rect x="230" width="320" height="58" rx="14" fill="#fff"/><text x="530" y="37" text-anchor="start" direction="rtl" font-family="Readex Pro" font-weight="600" font-size="20" fill="#0d2b2c">${n}</text><text x="424" y="37" text-anchor="start" direction="rtl" font-family="IBM Plex Sans Arabic" font-size="18" fill="#4e6768">باص ${b}</text><rect x="246" y="13" width="92" height="32" rx="10" fill="${s ? '#dff1e6' : '#fdf0c8'}"/><text x="292" y="35" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="600" font-size="16" fill="${s ? '#177a4c' : '#7a5600'}">${s ? 'أكّد' : 'ذكّرناه'}</text></g>`;
-  $('#a-list').innerHTML = `<svg viewBox="0 0 600 330" role="img" aria-label="قائمة سواقين مع حالة كل موعد">${R(34, 'أبو فهد', '12', 1)}${R(102, 'سالم', '07', 1)}${R(170, 'راجو', '23', 0)}${R(238, 'ياسر', '18', 1)}<g transform="translate(120 312) scale(1.95)">${person({ armR: [40, 118], hold: 'phone' })}</g></svg>`;
+  const R = (y, n, b, s) => `<g transform="translate(0 ${y})"><rect x="230" width="320" height="58" rx="14" fill="#fff"/><text x="530" y="37" text-anchor="start" direction="rtl" font-family="Readex Pro" font-weight="600" font-size="20" fill="#0d2b2c">${n}</text><text x="424" y="37" text-anchor="start" direction="rtl" font-family="IBM Plex Sans Arabic" font-size="18" fill="#4e6768">${b}</text><rect x="246" y="13" width="92" height="32" rx="10" fill="${s ? '#dff1e6' : '#fdf0c8'}"/><text x="292" y="35" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="600" font-size="16" fill="${s ? '#177a4c' : '#7a5600'}">${s ? 'أكّد' : 'ذكّرناه'}</text></g>`;
+  $('#a-list').innerHTML = `<svg viewBox="0 0 600 330" role="img" aria-label="قائمة سواقين مع حالة كل موعد">${R(34, 'أبو فهد', 'بيك أب 12', 1)}${R(102, 'سالم', 'شاحنة 07', 1)}${R(170, 'راجو', 'باص 23', 0)}${R(238, 'ياسر', 'سيدان 18', 1)}<g transform="translate(120 312) scale(1.95)">${person({ armR: [40, 118], hold: 'phone' })}</g></svg>`;
   const pin = (x, y, n) => `<g transform="translate(${x} ${y})"><circle r="21" fill="#0f4a49" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Readex Pro" font-weight="600" font-size="18" fill="#fff">${n}</text></g>`;
-  $('#a-api').innerHTML = `<svg viewBox="0 0 600 330" role="img" aria-label="خريطة نظام التتبع وبيانات سيارة منها"><rect width="600" height="330" fill="#d5e6e3"/><path d="M-10 240Q180 180 320 240T620 190M150-10Q200 140 160 340M430-10Q390 160 470 340M-10 90Q300 130 620 60" stroke="#fff" stroke-width="18" fill="none"/>${pin(170, 112, '07')}${pin(90, 214, '18')}${pin(300, 232, '23')}<g transform="translate(422 104)"><circle r="34" fill="#f6b913" opacity=".45"/></g>${pin(422, 104, '12')}<g transform="translate(318 150)"><rect width="236" height="146" rx="16" fill="#fff"/><path d="M92 1l12-16 12 16z" fill="#fff"/>${[['السواق', 'أبو فهد'], ['المكان', 'سيهات'], ['الممشى', '84,960 كم']].map(([a, b], i) => `<text x="216" y="${43 + i * 39}" direction="rtl" text-anchor="start" font-family="IBM Plex Sans Arabic" font-size="18" fill="#4e6768">${a}</text><text x="20" y="${43 + i * 39}" direction="rtl" text-anchor="end" font-family="Readex Pro" font-weight="600" font-size="19" fill="#0d2b2c">${b}</text>`).join('')}</g></svg>`;
+  $('#a-api').innerHTML = `<svg viewBox="0 0 600 330" role="img" aria-label="خريطة نظام التتبع وبيانات سيارة منها"><rect width="600" height="330" fill="#d5e6e3"/><path d="M-10 240Q180 180 320 240T620 190M150-10Q200 140 160 340M430-10Q390 160 470 340M-10 90Q300 130 620 60" stroke="#fff" stroke-width="18" fill="none"/>${pin(170, 112, '07')}${pin(90, 214, '18')}${pin(300, 232, '23')}<g transform="translate(422 104)"><circle r="34" fill="#f6b913" opacity=".45"/></g>${pin(422, 104, '12')}<g transform="translate(318 150)"><rect width="236" height="146" rx="16" fill="#fff"/><path d="M92 1l12-16 12 16z" fill="#fff"/>${[['السواق', 'أبو فهد'], ['المكان', 'الدمام'], ['الممشى', '84,960 كم']].map(([a, b], i) => `<text x="216" y="${43 + i * 39}" direction="rtl" text-anchor="start" font-family="IBM Plex Sans Arabic" font-size="18" fill="#4e6768">${a}</text><text x="20" y="${43 + i * 39}" direction="rtl" text-anchor="end" font-family="Readex Pro" font-weight="600" font-size="19" fill="#0d2b2c">${b}</text>`).join('')}</g></svg>`;
   $('#a-van').innerHTML = `<svg viewBox="-70 -205 490 220" aria-hidden="true">${van({ open: 1 })}<g transform="translate(-30 6) scale(1.15)">${person({ armR: [58, 92], hold: 'filter' })}</g></svg>`;
 })();
 
-// ---- sample report. A quarter is 60 changes at 310 plus 360 of extras; a month is 20 changes plus 125
+// ---- sample report, 45 vehicles: pickups 290, sedans 180, buses 420 a change
+// quarter: 28 + 18 + 14 = 60 changes = 17,240 + 360 extras; month: 10 + 6 + 4 = 20 changes = 5,660 + 125
 (() => {
-  const D = { q: { r: [['07', '91,240', 1, 'ما فيه', '96,240', 310], ['12', '84,960', 2, 'لمبة أمامية', '89,960', 745], ['18', '66,300', 1, 'ما فيه', '71,300', 310], ['23', '102,480', 2, 'ما فيه', '107,480', 620]], n: 60, t: 18960 }, m: { r: [['07', '91,240', 1, 'ما فيه', '96,240', 310], ['12', '84,960', 1, 'لمبة أمامية', '89,960', 435], ['18', '66,300', 0, 'ما فيه', '71,300', 0], ['23', '102,480', 1, 'ما فيه', '107,480', 310]], n: 20, t: 6325 } };
-  const show = (p) => { const d = D[p]; $('#tb').innerHTML = d.r.map((r) => `<tr><td>باص ${r[0]}</td><td data-l="الممشى">${bdi(r[1])}</td><td data-l="الزيارات">${r[2]}</td><td data-l="الإضافات">${r[3]}</td><td data-l="الموعد الجاي">${bdi(r[4])} كم</td><td>${fmt(r[5])} ريال</td></tr>`).join('') + '<tr><td>و41 باص غيرها</td><td></td><td></td><td></td><td></td><td></td></tr>'; $('#tf').innerHTML = `<tr><td>45 باص</td><td></td><td data-l="الزيارات">${d.n}</td><td></td><td></td><td>${fmt(d.t)} ريال</td></tr>`; $$('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === p)); };
+  const row = (n, km, nx) => (v, x, c) => [n, km, v, x, nx, c], A = row('بيك أب 07', '91,240', '96,240'), B = row('بيك أب 12', '84,960', '89,960'), S = row('سيدان 18', '66,300', '71,300'), U = row('باص 23', '102,480', '107,480'), no = 'ما فيه', lamp = 'لمبة أمامية';
+  const D = { q: { r: [A(1, no, 290), B(2, lamp, 705), S(1, no, 180), U(2, no, 840)], n: 60, t: 17600 }, m: { r: [A(1, no, 290), B(1, lamp, 415), S(0, no, 0), U(1, no, 420)], n: 20, t: 5785 } };
+  const show = (p) => { const d = D[p]; $('#tb').innerHTML = d.r.map((r) => `<tr><td>${r[0]}</td><td data-l="الممشى">${bdi(r[1])}</td><td data-l="الزيارات">${r[2]}</td><td data-l="الإضافات">${r[3]}</td><td data-l="الموعد الجاي">${bdi(r[4])} كم</td><td>${fmt(r[5])} ريال</td></tr>`).join('') + '<tr><td>و41 سيارة غيرها</td><td></td><td></td><td></td><td></td><td></td></tr>'; $('#tf').innerHTML = `<tr><td>45 سيارة</td><td></td><td data-l="الزيارات">${d.n}</td><td></td><td></td><td>${fmt(d.t)} ريال</td></tr>`; $$('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === p)); };
   $$('.seg button').forEach((b) => (b.onclick = () => show(b.dataset.p))); show('q');
 })();
 
 // ---- calculator
 const calc = (() => {
-  const P = { school: [45, 100, 22, 5000, 3], cont: [60, 130, 26, 5000, 3], del: [30, 200, 26, 10000, 3] }, F = ['n', 'km', 'd', 'i', 'h'].map((k) => $('#c-' + k));
+  const P = { cont: [60, 3000, 5000, 3], sed: [40, 2500, 10000, 3], del: [30, 5000, 10000, 3], school: [45, 2200, 5000, 3] }, F = ['n', 'km', 'i', 'h'].map((k) => $('#c-' + k));
   const weeks = (w) => w < 1.5 ? 'أسبوع' : w < 2.5 ? 'أسبوعين' : w <= 10.5 ? `${Math.round(w)} أسابيع` : `${Math.round(w)} أسبوع`;
   const visits = (v) => v === 1 ? 'مرة بالشهر' : v === 2 ? 'مرتين بالشهر' : v <= 10 ? `${v} مرات بالشهر` : `${fmt(v)} مرة بالشهر`;
-  function go() { const [n, km, d, i, h] = F.map((f) => +f.value); const ok = [n, km, d, i, h].every((v) => v > 0); if (!ok) { ['h', 'c', 'w', 'v'].forEach((k) => ($('#o-' + k).textContent = '–')); return; } const c = n * km * d / i, wk = i / (km * d) * 30.4 / 7; $('#o-h').textContent = fmt(c * h); $('#o-c').textContent = fmt(c); $('#o-w').textContent = weeks(wk); $('#o-v').textContent = visits(Math.max(1, Math.ceil(c / 10 - .001))); }
+  function go() { const [n, km, i, h] = F.map((f) => +f.value); const ok = [n, km, i, h].every((v) => v > 0); if (!ok) { ['h', 'c', 'w', 'v'].forEach((k) => ($('#o-' + k).textContent = '–')); return; } const c = n * km / i, wk = i / km * 30.4 / 7; $('#o-h').textContent = fmt(c * h); $('#o-c').textContent = fmt(c); $('#o-w').textContent = weeks(wk); $('#o-v').textContent = visits(Math.max(1, Math.ceil(c / 10 - .001))); }
   const pre = (k) => { P[k].forEach((v, i) => (F[i].value = v)); $$('.pre button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k)); go(); };
   $$('.pre button').forEach((b) => (b.onclick = () => pre(b.dataset.k)));
-  let used = false; F.forEach((f) => f.addEventListener('input', () => { used = true; $$('.pre button').forEach((b) => b.setAttribute('aria-pressed', false)); go(); })); pre('school');
+  let used = false; F.forEach((f) => f.addEventListener('input', () => { used = true; $$('.pre button').forEach((b) => b.setAttribute('aria-pressed', false)); go(); })); pre('cont');
   $('#use').onclick = () => { used = true; $('[name=n]').value = F[0].value; };
-  return () => used ? `\nحسبتنا: ${F[1].value} كم باليوم، ${F[2].value} يوم بالشهر، تغيير كل ${F[3].value} كم` : '';
+  return () => used ? `\nحسبتنا: ${F[1].value} كم بالشهر للسيارة، تغيير كل ${F[2].value} كم` : '';
 })();
 
 // ---- booking form -> WhatsApp message (this is the market test: fleet, today's arrangement, biggest pain, channel)
@@ -99,7 +105,7 @@ const calc = (() => {
   const f = $('#f'), src = new URLSearchParams(location.search).get('src'); if (!CONFIG.whatsapp) $('#fnote').hidden = true;
   f.addEventListener('submit', (e) => {
     e.preventDefault(); const d = new FormData(f), g = (k) => String(d.get(k) || '').trim(), tel = g('tel').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d+]/g, '');
-    const bad = [['name', !g('name'), 'اكتب اسمك'], ['org', !g('org'), 'اكتب اسم الشركة أو المدرسة'], ['tel', !/^(\+?966|00966|0)?5\d{8}$/.test(tel), 'اكتب رقم الجوال كامل، مثل 0512345678'], ['n', !(+g('n') > 0), 'اكتب عدد السيارات']].filter((x) => x[1]);
+    const bad = [['name', !g('name'), 'اكتب اسمك'], ['org', !g('org'), 'اكتب اسم الشركة'], ['tel', !/^(\+?966|00966|0)?5\d{8}$/.test(tel), 'اكتب رقم الجوال كامل، مثل 0512345678'], ['n', !(+g('n') > 0), 'اكتب عدد السيارات']].filter((x) => x[1]);
     $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); $('#err').hidden = !bad.length; $('#draft').hidden = true;
     if (bad.length) { $('#err').textContent = bad[0][2]; bad.forEach((b) => f.elements[b[0]].setAttribute('aria-invalid', true)); f.elements[bad[0][0]].focus(); return; }
     const t = `السلام عليكم، نبغى زيارة تجربة.\nالاسم: ${g('name')}\nالجهة: ${g('org')}\nالجوال: ${tel}\nالأسطول: ${g('n')}، ${g('type')}\nالصيانة الحين: ${g('now')}\nأكثر شي متعبنا: ${d.getAll('pain').join('، ') || 'ما حددنا'}${calc()}${src ? `\nالمصدر: ${src.slice(0, 40)}` : ''}`;

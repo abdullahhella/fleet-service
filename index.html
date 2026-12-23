@@ -8,7 +8,7 @@
 <meta property="og:title" content="سياراتكم ما تطلع من مواقفها"><meta property="og:description" content="صيانة متنقلة للأساطيل بالمنطقة الشرقية: زيت وفلاتر وفحص سريع في موقعكم."><meta property="og:image" content="poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="ui.css?v=3"><link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="ui.css?v=4"><link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <header class="bar"><a class="brand" href="#top"><span id="logo"></span><b data-brand></b></a>
@@ -17,9 +17,9 @@
 <main id="top">
 <section class="hero">
  <div class="hero-t wrap"><h1>سياراتكم ما تطلع من&nbsp;مواقفها</h1>
- <p>نجيكم بالزيت والفلاتر لموقعكم، وننسّق مع السواقين بدالك. وكل سيارة يوصلك تقريرها على الواتساب.</p>
+ <p>بيك أبات، سيدانات، شاحنات، أو باصات: نجيكم بالزيت والفلاتر لموقعكم، وننسّق مع السواقين بدالك. وكل سيارة يوصلك تقريرها على الواتساب.</p>
  <div class="acts"><a class="cta" href="#book">احجز زيارة تجربة</a><a class="lnk" href="#film">شوف الفيلم، دقيقة وحدة</a></div></div>
- <div class="yard" id="yard" role="img" aria-label="سيارة الخدمة تمر على باصات واقفة في مواقفها، وكل باص تتغير علامته من موعده إلى تم"></div>
+ <div class="yard" id="yard" role="img" aria-label="سيارة الخدمة تمر على بيك أب وسيدان وشاحنة وباص واقفة في مواقفها، وكل وحدة تتغير علامتها من جاه موعده إلى تم"></div>
 </section>
 
 <section class="wrap swap" aria-labelledby="h-swap">
@@ -28,7 +28,7 @@
  <div class="after"><span>معنا، يبقى عليك</span><b>تضغط «موافق»</b><small>أو ولا شي، لو اخترت «بلّغوني بس».</small></div>
 </section>
 
-<section id="film" class="film"><div class="wrap"><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?v=2"><source src="film.mp4?v=2" type="video/mp4"></video><p class="note cred">الصوت: <bdi>elevenlabs.io</bdi></p></div></section>
+<section id="film" class="film"><div class="wrap"><video id="vid" controls playsinline preload="metadata" poster="poster.jpg?v=3"><source src="film.mp4?v=3" type="video/mp4"></video><p class="note cred">الصوت: <bdi>elevenlabs.io</bdi></p></div></section>
 
 <section id="how" class="wrap how" aria-labelledby="h-how">
  <div class="how-t"><h2 id="h-how">كذا توصلك الزيارة</h2><p class="lead">أول ما توصل السيارة للفني، تشوفها على جوالك. جرّبها بنفسك.</p>
@@ -59,14 +59,13 @@
 <section id="reports" class="reports"><div class="wrap"><div class="rep-h"><div><h2>كم كلّفتك كل سيارة؟</h2><p class="lead">الفني يسجّل على التطبيق وهو يشتغل، والتقرير يطلع لحاله. لا فواتير تدوّرها، ولا جدول تعبّيه.</p></div>
  <div class="seg" role="group" aria-label="فترة التقرير"><button type="button" data-p="m" aria-pressed="false">الشهر</button><button type="button" data-p="q" aria-pressed="true">الربع</button></div></div>
  <div class="tblw"><table><thead><tr><th>السيارة</th><th>الممشى</th><th>الزيارات</th><th>الإضافات</th><th>الموعد الجاي</th><th>التكلفة</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
- <p class="note">بيانات للتوضيح، مو لعميل حقيقي.</p></div></section>
+ <p class="note">بيانات للتوضيح، مو لعميل حقيقي. وأسماء الشركات في الصفحة كلها من خيالنا.</p></div></section>
 
 <section id="calc" class="wrap calc" aria-labelledby="h-calc"><div><h2 id="h-calc">احسبها على أسطولك</h2><p class="lead">اختر أقرب مثال، وعدّل الأرقام على وضعكم.</p>
- <div class="pre" role="group" aria-label="أمثلة"><button type="button" data-k="school">باصات مدرسة</button><button type="button" data-k="cont">بيك أبات مقاول</button><button type="button" data-k="del">سيارات توزيع</button></div>
+ <div class="pre" role="group" aria-label="أمثلة"><button type="button" data-k="cont">بيك أبات مقاول</button><button type="button" data-k="sed">سيدانات موظفين</button><button type="button" data-k="del">شاحنات توزيع</button><button type="button" data-k="school">باصات مدرسة</button></div>
  <div class="ins">
   <label>عدد السيارات<input id="c-n" type="number" inputmode="numeric" min="1" max="5000"></label>
-  <label>ممشى السيارة باليوم (كم)<input id="c-km" type="number" inputmode="numeric" min="1" max="1500"></label>
-  <label>أيام الشغل بالشهر<input id="c-d" type="number" inputmode="numeric" min="1" max="31"></label>
+  <label>ممشى السيارة بالشهر (كم)<input id="c-km" type="number" inputmode="numeric" min="1" max="40000" step="100"></label>
   <label>تغيّرون الزيت كل (كم)<input id="c-i" type="number" inputmode="numeric" min="1000" max="50000" step="500"></label>
   <label>مشوار الورشة ياخذ (ساعة)<input id="c-h" type="number" inputmode="decimal" min="0.5" max="24" step="0.5"></label></div></div>
  <div class="out" aria-live="polite"><p class="big"><b id="o-h"></b> ساعة بالشهر</p><p class="big-s">سياراتكم وسواقينها في مشاوير الورشة</p><dl><div><dt>تغيير زيت بالشهر</dt><dd id="o-c"></dd></div><div><dt>كل سيارة موعدها كل</dt><dd id="o-w"></dd></div><div><dt>معنا، زيارات لموقعكم</dt><dd id="o-v"></dd></div></dl><p class="note">حسبنا 10 سيارات في الزيارة الوحدة. العدد الفعلي يعتمد على نوع السيارات والموقع.</p><a class="cta alt" href="#book" id="use">احجز على هالأرقام</a></div>
@@ -76,9 +75,9 @@
  <div id="a-van"></div>
  <div class="faq"><details><summary>لازم ننزّل تطبيق؟</summary><p>لا. التطبيق عند الفني، وأنت كل شي يوصلك على الواتساب.</p></details><details><summary>كم السعر؟</summary><p>يعتمد على نوع السيارات والزيت. نتفق على قائمة أسعار مكتوبة قبل أول زيارة، ونمشي عليها.</p></details><details><summary>وين تشتغلون؟</summary><p>في المنطقة الشرقية.</p></details><details><summary>ولو السواق ما جا؟</summary><p>نلاحقه إحنا، ونرتّب له وقت ثاني، ونبلّغك مين اللي فاته موعده.</p></details></div></div>
  <form id="f" novalidate>
-  <label>اسمك<input name="name" autocomplete="name" required></label><label>الشركة أو المدرسة<input name="org" autocomplete="organization" required></label>
+  <label>اسمك<input name="name" autocomplete="name" required></label><label>الشركة<input name="org" autocomplete="organization" required></label>
   <label>جوالك<input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" dir="ltr" required></label>
-  <div class="pair"><label>عدد السيارات<input name="n" type="number" inputmode="numeric" min="1" required></label><label>نوعها<select name="type"><option>باصات</option><option>بيك أبات</option><option>فانات</option><option>سيارات صغيرة</option><option>شاحنات</option><option>مشكّلة</option></select></label></div>
+  <div class="pair"><label>عدد السيارات<input name="n" type="number" inputmode="numeric" min="1" required></label><label>نوعها<select name="type"><option>مشكّلة</option><option>بيك أبات</option><option>سيدانات</option><option>فانات</option><option>شاحنات</option><option>باصات</option></select></label></div>
   <label>وين تسوّون الصيانة الحين؟<select name="now"><option>ورشة قريبة</option><option>الوكالة</option><option>ورشتنا الداخلية</option><option>شركة التأجير</option><option>خدمة متنقلة ثانية</option></select></label>
   <fieldset><legend>وش أكثر شي متعبكم؟</legend><div class="chips" id="pains"></div></fieldset>
   <p class="err" id="err" role="alert" hidden></p>
@@ -87,5 +86,5 @@
  </form></div></section>
 </main>
 <footer><div class="wrap"><b data-brand></b><span>زيت وفلاتر وفحص سريع للأساطيل، بالمنطقة الشرقية</span></div></footer>
-<script src="art.js?v=3"></script><script src="ui.js?v=3"></script><script src="site.js?v=3"></script>
+<script src="art.js?v=4"></script><script src="ui.js?v=4"></script><script src="site.js?v=4"></script>
 </body></html>
